@@ -1,0 +1,23 @@
+name: Задача команды
+description: Небольшая задача с проверяемым результатом
+labels: ["status:ready"]
+body:
+  - type: textarea
+    id: result
+    attributes:
+      label: Какой результат нужен
+      description: Действие пользователя и ожидаемое поведение.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Где работаем
+      description: Файлы, входные данные и зависимости.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Как проверить
+      description: Критерии готовности и примеры.
+    validations:
+      required: true
