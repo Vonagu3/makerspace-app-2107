@@ -13,6 +13,9 @@ import kotlinx.serialization.json.*
 /** База учебного компьютера. Интерфейс и Postman читают одни и те же строки. */
 class LessonApi(val file: Path, port: Int = 21070) : AutoCloseable {
     private val jdbc = "jdbc:sqlite:" + file.toAbsolutePath()
+    private val sandbox = SqlSandbox(jdbc)
+    fun executeSql(sql: String): SqlResult = sandbox.execute(sql)
+
     private val tables = setOf("requests", "print_attempts", "printers", "materials")
     private val server: HttpServer?
     val url: String? get() = server?.address?.port?.let { "http://127.0.0.1:$it/rest/v1" }
