@@ -1,54 +1,47 @@
-# Мейкерспейс
+# Мейкерспейс · очередь 3D-печати
 
-Учебное приложение команды из трёх учеников 7 класса. Руководитель и владелец репозитория — [Николай Иртуганов](https://github.com/Vonagu3).
+[Занятие 02](https://www.irtuganov.pro/makerspace-2107/#lessons/2) · [Общая схема БД](https://github.com/Vonagu3/makerspace-app-2107/issues/10) · [Как работать с Git](CONTRIBUTING.md)
 
-[Портал проекта](https://www.irtuganov.pro/makerspace-2107/) · [Первое занятие](https://www.irtuganov.pro/makerspace-2107/#lessons) · [Задачи](https://github.com/Vonagu3/makerspace-app-2107/issues) · [Правила работы](CONTRIBUTING.md)
+## Запуск
 
-## Состояние первого коммита
-
-Приложение открывает пустое окно. Здесь только настройка Kotlin Multiplatform, Compose Desktop, Gradle wrapper, автоматическая сборка и правила команды. Готовые функции эталонного приложения не перенесены.
-
-Общий экран находится в `commonMain`. Сейчас подключён только Desktop; Android и iOS будут добавлены последующими задачами. База, API, авторизация и принтеры пока не подключены.
-
-## Подготовка
-
-Нужны Git и JDK 17. Gradle отдельно устанавливать не нужно: версия 8.14.3 закреплена в wrapper. Kotlin 2.2.21 и Compose 1.9.0 совпадают с выбранным стеком эталона.
-
-Проверьте `java -version`. IDE и Gradle должны использовать JDK 17; при необходимости задайте `JAVA_HOME` в настройках своей ОС. Для первого урока Android SDK и Xcode не нужны. Первый запуск скачивает зависимости, поэтому выполните его до занятия.
+Нужны Git и JDK 17. Gradle уже в проекте. Первому запуску нужен интернет для загрузки зависимостей. Проверь версию командой `java -version`.
 
 ```sh
 git clone https://github.com/Vonagu3/makerspace-app-2107.git
 cd makerspace-app-2107
 ```
 
-На macOS/Linux:
+| Система | Проверка | Открыть приложение |
+|---|---|---|
+| Windows · PowerShell | `.\run.bat --check` | `.\run.bat` |
+| macOS / Linux | `./run.sh --check` | `./run.sh` |
 
-```sh
-./gradlew :composeApp:run
-```
+Если проект уже есть, сначала проверь `git status`. При чистом рабочем дереве перейди на main и выполни `git pull --ff-only`. Если уже есть своя работа, сохрани её в своей ветке. По истечении пяти минут без запуска продолжай в паре на компьютере товарища.
 
-На Windows PowerShell:
+### Как посмотреть данные
 
-```powershell
-.\gradlew.bat :composeApp:run
-```
+Сначала выбери № 27. Внизу две строки истории заказа — запуски 000081 и 000082. В № 28 две отмены и один завершённый запуск одной и той же детали. Подумай, можно ли выдать заказ по одному полю статуса.
 
-Ожидаемый результат — пустое окно «Мейкерспейс» размером 900 × 600. Закрытие окна завершает приложение.
+Приложение при первом открытии создаёт файл `.lesson/queue.sqlite` в папке проекта. Внутри 3 принтера, 5 материалов, 15 заявок и 20 запусков. Заявки вымышлены. Для примеров № 27 и 28 использованы коды и статусы архивных печатей FullHeat. Связь с заказами придумана для урока. [Начальные данные](composeApp/src/desktopMain/resources/lesson02.sql) · [Запросы SQL](lesson/queries.sql).
 
-## Где писать код
+Приложение само открывает локальный HTTP API только для чтения. Пока окно открыто, импортируй [коллекцию Postman](lesson/Makerspace.postman_collection.json) или открой в браузере три адреса.
 
-- `composeApp/src/commonMain/kotlin/org/makerspace/student/App.kt` — общий экран.
-- `composeApp/src/commonMain/kotlin/org/makerspace/student/` — папка первых ученических компонентов.
-- `composeApp/src/desktopMain/kotlin/org/makerspace/student/Main.kt` — запуск Desktop.
+- [Одна заявка](http://127.0.0.1:21070/rest/v1/requests?id=eq.27)
+- [Её запуски](http://127.0.0.1:21070/rest/v1/print_attempts?request_id=eq.27)
+- [Только очередь](http://127.0.0.1:21070/rest/v1/requests?status=eq.queued)
 
-В первом уроке три участника создают `ProjectHeader.kt`, `QueuePlaceholder.kt` и `RequestHint.kt` в общем пакете `org.makerspace.student`. Эти файлы ещё не реализованы. Руководитель соединит компоненты отдельным PR после review.
+Путь к файлу SQLite появится в терминале. Открой его в просмотрщике SQLite и выполни запрос из файла. Сравни `quantity` с JSON и полем `request.quantity` в Kotlin. После локального изменения данных нажми «Обновить». Если порт 21070 занят, приложение читает SQLite напрямую. Для демонстрации API закрой вторую копию программы и запусти снова.
 
-## Проверка
+[Отдельный сценарий для Supabase](lesson/supabase.sql) предназначен руководителю для одноразового развёртывания в пустом учебном проекте. Обычный запуск работает локально без ключей. Для проверки проекта выполни `./gradlew :composeApp:check` или `.\gradlew.bat :composeApp:check` в PowerShell.
 
-```sh
-./gradlew :composeApp:check :composeApp:desktopJar
-```
+## Файлы учеников
 
-На Windows используйте `.\gradlew.bat` вместо `./gradlew`. GitHub Actions выполняет сборку на Linux, Windows и macOS. Содержательные тесты добавляем вместе с логикой, которую они проверяют; сейчас проверяется сборка пустого приложения.
+| Задание | Что изменять |
+|---|---|
+| [MS-01 · Название детали и количество](https://github.com/Vonagu3/makerspace-app-2107/issues/11) | [PartLabel.kt](composeApp/src/commonMain/kotlin/org/makerspace/student/PartLabel.kt) |
+| [MS-02 · Подписи статусов](https://github.com/Vonagu3/makerspace-app-2107/issues/12) | [StatusText.kt](composeApp/src/commonMain/kotlin/org/makerspace/student/StatusText.kt) |
+| [MS-03 · Сколько заявок ждёт печати](https://github.com/Vonagu3/makerspace-app-2107/issues/13) | [QueueCount.kt](composeApp/src/commonMain/kotlin/org/makerspace/student/QueueCount.kt) |
 
-В первом PR покажите изменение окна и опишите ручную проверку. Порядок веток, review и приёмки — в [CONTRIBUTING.md](CONTRIBUTING.md).
+Все три функции уже вызываются из интерфейса. В начальной версии стоят заготовки. Договоритесь о ролях. Создай свою ветку, например `git switch -c feature/11-first` для задачи № 11. Измени свой файл, сохрани, закрой окно и запусти снова. Покажи два примера. В конце проверь `git diff`, добавь свой файл через `git add` и сделай коммит. Отправить ветку и открыть PR можно после подключения к команде.
+
+Стартовая инфраструктура и демонстрационные данные подготовлены руководителем. Работа каждого участника начинается с его собственного изменения.
