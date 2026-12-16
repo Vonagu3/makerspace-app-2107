@@ -32,7 +32,9 @@ fun main() {
                     result.onSuccess { data = it; message = it.source }
                         .onFailure { message = "Не удалось обновить очередь. Проверьте таблицы и повторите." }
                 }
-                App(data, message) { revision++ }
+                App(data, message, runSql = { sql ->
+                    withContext(Dispatchers.IO) { api.executeSql(sql) }
+                }) { revision++ }
             }
         }
     }
