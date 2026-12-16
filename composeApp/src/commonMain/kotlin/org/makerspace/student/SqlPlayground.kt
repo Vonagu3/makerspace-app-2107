@@ -30,8 +30,7 @@ private val examples = listOf(
     "Заявка № 27" to "SELECT * FROM requests WHERE id = 27;",
     "Запуски № 27" to """SELECT r.part_name, r.quantity, p.code, a.job_id, a.status
 FROM requests r JOIN print_attempts a ON a.request_id = r.id
-JOIN printers p ON p.id = a.printer_id
-WHERE r.id = 27 ORDER BY a.id;""",
+JOIN printers p ON p.id = a.printer_id WHERE r.id = 27 ORDER BY a.id;""",
     "В очереди" to "SELECT * FROM requests WHERE status = 'queued' ORDER BY id;",
     "По статусам" to "SELECT status, COUNT(*) AS total FROM requests GROUP BY status ORDER BY status;",
     "Поставить 5" to "UPDATE requests SET quantity = 5 WHERE id = 27;",
@@ -53,13 +52,26 @@ internal class EditorState {
 
 @Composable
 internal fun ColumnScope.SqlPlayground(editor: EditorState, execute: () -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+        val compact = maxHeight < 540.dp || maxWidth < 760.dp
+        val minHeight = if (maxWidth < 730.dp) 540.dp else 450.dp
+        val scroll = rememberScrollState()
+        Column(Modifier.fillMaxWidth().verticalScroll(scroll).height(maxOf(maxHeight, minHeight))) {
+            SqlEditor(editor, compact, execute)
+        }
+        VerticalScrollbar(rememberScrollbarAdapter(scroll), Modifier.align(Alignment.CenterEnd).fillMaxHeight())
+    }
+}
+
+@Composable
+private fun ColumnScope.SqlEditor(editor: EditorState, compact: Boolean, execute: () -> Unit) {
     val result = editor.result
     val error = editor.error
     val enabled = !editor.busy && editor.sql.isNotBlank()
-    Spacer(Modifier.height(12.dp))
-    Text("Выбери пример или напиши один запрос и нажми «Выполнить». Изменения сохраняются на этом компьютере.",
+    Spacer(Modifier.height(if (compact) 4.dp else 12.dp))
+    Text("Выбери пример или напиши запрос и нажми «Выполнить». База на этом компьютере.",
         color = muted, fontSize = 14.sp)
-    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp),
         verticalArrangement = Arrangement.spacedBy((-6).dp)) {
         examples.forEach { (name, query) ->
             FilterChip(selected = editor.sql == query, enabled = !editor.busy,
@@ -77,7 +89,7 @@ internal fun ColumnScope.SqlPlayground(editor: EditorState, execute: () -> Unit)
         },
         label = { Text("SQL  ·  SQLite") },
         textStyle = LocalTextStyle.current.copy(fontFamily = FontFamily.Monospace, fontSize = 15.sp),
-        minLines = 4, maxLines = 5, shape = RoundedCornerShape(12.dp)
+        minLines = if (compact) 3 else 4, maxLines = if (compact) 3 else 5, shape = RoundedCornerShape(12.dp)
     )
     Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)) {
