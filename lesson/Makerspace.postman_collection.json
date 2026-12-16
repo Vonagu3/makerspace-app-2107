@@ -1,0 +1,56 @@
+{
+  "info": {
+    "name": "Мастерская 2107 · 02 · Локальные данные",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://127.0.0.1:21070/rest/v1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Все заявки",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/requests"
+      }
+    },
+    {
+      "name": "Две башенки",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/requests?id=eq.27"
+      }
+    },
+    {
+      "name": "В очереди",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/requests?status=eq.queued"
+      }
+    },
+    {
+      "name": "Запуски для заказа 27",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/print_attempts?request_id=eq.27"
+      }
+    },
+    {
+      "name": "Принтеры",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/printers"
+      }
+    },
+    {
+      "name": "Материалы",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/materials"
+      }
+    }
+  ]
+}
