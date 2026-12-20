@@ -110,12 +110,29 @@ fun App(
                     }
                 }
                 if (current != null) {
-                    Surface(Modifier.fillMaxWidth().padding(top = 14.dp), shape = RoundedCornerShape(14.dp), color = ink) {
-                        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text("Заявка № ${current.id}   /   ${current.partName}   ·   ${current.quantity} шт.", color = Color.White, fontWeight = FontWeight.Bold)
-                            val attempts = data.attempts.filter { it.requestId == current.id }
-                            Text(if (attempts.isEmpty()) "Запусков пока нет" else attempts.joinToString("     •     ") { "${it.printer}  /  ${it.jobId}  ${it.status}" },
-                                color = Color(0xffb7e9dd), fontSize = 14.sp)
+                    val attempts = data.attempts.filter { it.requestId == current.id }
+                    Surface(
+                        Modifier.fillMaxWidth().padding(top = 14.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        color = ink,
+                        contentColor = Color.White
+                    ) {
+                        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Column(Modifier.weight(1f)) { RequestHeader(current) }
+                                RequestStatus(current)
+                            }
+                            HorizontalDivider(color = Color(0xff496168))
+                            attempts.forEach { attempt ->
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    Column(Modifier.weight(1f)) { AttemptRow(attempt) }
+                                    AttemptStatus(attempt)
+                                }
+                            }
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Column(Modifier.weight(1f)) { AttemptSummary(attempts) }
+                                AttemptTotals(attempts)
+                            }
                             Text("Решение о выдаче подтверждает руководитель.", color = Color(0xffcad6d8), fontSize = 13.sp)
                         }
                     }
