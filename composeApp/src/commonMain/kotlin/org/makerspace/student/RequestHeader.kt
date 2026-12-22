@@ -13,5 +13,8 @@ import androidx.compose.ui.unit.sp
 // MS-01. Номер заявки и подпись детали. Используй partLabel.
 @Composable
 internal fun RequestHeader(request: Request) {
-    Text("MS-01 · Заголовок")
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("№ ${request.id}", fontWeight = FontWeight.Bold)
+        Text(partLabel(request))
+    }
 }
